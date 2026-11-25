@@ -4,7 +4,7 @@ import { requireStage } from "@/server/auth";
 import { getEditableProfile } from "@/server/profile";
 import { updateProfileAction } from "../actions";
 
-/** /profile/edit — name, age, work and ideal Sunday. */
+/** /profile/edit — name, age, gender, work and ideal Sunday. */
 export const instant = false;
 
 export default async function EditProfilePage() {

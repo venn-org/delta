@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isGender, type Gender } from "@/lib/gender";
 
 /**
  * The self-described fields a user can change about themselves.
@@ -12,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 export interface EditableProfile {
   displayName: string;
   age: number | null;
+  gender: Gender | null;
   occupation: string | null;
   employer: string | null;
   idealSunday: string | null;
@@ -26,7 +28,7 @@ export async function getEditableProfile(): Promise<EditableProfile | null> {
 
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, age, occupation, employer, ideal_sunday")
+    .select("display_name, age, gender, occupation, employer, ideal_sunday")
     .eq("id", user.id)
     .single();
   if (!data) return null;
@@ -34,6 +36,7 @@ export async function getEditableProfile(): Promise<EditableProfile | null> {
   return {
     displayName: data.display_name,
     age: data.age,
+    gender: isGender(data.gender) ? data.gender : null,
     occupation: data.occupation,
     employer: data.employer,
     idealSunday: data.ideal_sunday,
@@ -67,6 +70,10 @@ const profileSchema = z.object({
       }
       return n;
     }),
+  gender: z
+    .string()
+    .transform((s) => (s === "" ? null : s))
+    .refine((s) => s === null || isGender(s), "Pick one of the options."),
   occupation: optionalText(60),
   employer: optionalText(60),
   idealSunday: optionalText(200),
@@ -79,6 +86,7 @@ export type UpdateProfileResult =
 export async function updateProfile(input: {
   displayName: string;
   age: string;
+  gender: string;
   occupation: string;
   employer: string;
   idealSunday: string;
@@ -105,6 +113,7 @@ export async function updateProfile(input: {
     .update({
       display_name: v.displayName,
       age: v.age,
+      gender: v.gender,
       occupation: v.occupation,
       employer: v.employer,
       ideal_sunday: v.idealSunday,

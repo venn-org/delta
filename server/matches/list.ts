@@ -25,6 +25,14 @@ export function toTags(value: unknown): ReasonTag[] {
   });
 }
 
+/** A budget answer is jsonb `{min,max}`; anything else is treated as absent. */
+function toBudget(value: unknown): MatchListItem["budget"] {
+  if (!value || typeof value !== "object") return null;
+  const { min, max } = value as Record<string, unknown>;
+  if (typeof min !== "number" || typeof max !== "number") return null;
+  return { min, max };
+}
+
 export async function getMatchList(): Promise<MatchListItem[]> {
   const supabase = await createClient();
 
@@ -42,11 +50,14 @@ export async function getMatchList(): Promise<MatchListItem[]> {
     displayName: row.display_name,
     age: row.age,
     occupation: row.occupation,
+    employer: row.employer,
+    budget: toBudget(row.budget),
     // A path, not a URL. Signed URLs are minted server-side after a
     // visibility check, and the avatars bucket does not exist yet — so there
     // is nothing to sign and this stays null until photo upload lands.
     avatarUrl: null,
     reasons: toTags(row.reasons),
+    reasonCount: row.reason_count ?? 0,
     frictions: toTags(row.frictions),
     isVerified: row.is_verified,
   }));

@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { GENDER_LABELS, isGender } from "@/lib/gender";
 
 /**
  * What the profile screen shows the user about themselves.
@@ -16,8 +17,11 @@ import { createClient } from "@/lib/supabase/server";
 export interface ProfileSummary {
   name: string;
   age: number | null;
+  /** Display label, e.g. "Woman". Null when they haven't said. */
+  gender: string | null;
   /** "SDE intern, TCS" — occupation and employer joined, either may be absent. */
   work: string | null;
+  idealSunday: string | null;
   /** Their own neighbourhood, from profiles.home_area_id. */
   homeArea: string | null;
   isVerified: boolean;
@@ -60,7 +64,7 @@ export async function getProfileSummary(): Promise<ProfileSummary | null> {
   const [{ data: profile }, { data: answers }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, age, occupation, employer, role, is_verified, areas(name)")
+      .select("display_name, age, gender, occupation, employer, ideal_sunday, role, is_verified, areas(name)")
       .eq("id", user.id)
       .single(),
     supabase
@@ -97,7 +101,9 @@ export async function getProfileSummary(): Promise<ProfileSummary | null> {
   return {
     name: profile.display_name?.trim() || "You",
     age: profile.age,
+    gender: isGender(profile.gender) ? GENDER_LABELS[profile.gender] : null,
     work,
+    idealSunday: profile.ideal_sunday,
     homeArea: profile.areas?.name ?? null,
     isVerified: profile.is_verified,
     role: profile.role,
