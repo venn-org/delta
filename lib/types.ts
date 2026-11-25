@@ -26,9 +26,14 @@ export interface MatchListItem {
   displayName: string | null;
   age: number | null;
   occupation: string | null;
+  employer: string | null;
   avatarUrl: string | null;
+  /** Their rent share in rupees; null when locked or unanswered. */
+  budget: { min: number; max: number } | null;
 
   reasons: ReasonTag[];
+  /** How many reasons the scorer found — sent even when `reasons` is trimmed. */
+  reasonCount: number;
   frictions: ReasonTag[];
   isVerified: boolean;
 }
