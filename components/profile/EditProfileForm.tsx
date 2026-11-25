@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/Button";
+import { QuickReplyChips } from "@/components/QuickReplyChips";
+import { GENDER_LABELS, GENDERS } from "@/lib/gender";
 import type { EditableProfile, UpdateProfileResult } from "@/server/profile";
 
 type Field = keyof EditableProfile;
@@ -28,6 +30,7 @@ export function EditProfileForm({
     const input = {
       displayName: String(form.get("displayName") ?? ""),
       age: String(form.get("age") ?? ""),
+      gender: String(form.get("gender") ?? ""),
       occupation: String(form.get("occupation") ?? ""),
       employer: String(form.get("employer") ?? ""),
       idealSunday: String(form.get("idealSunday") ?? ""),
@@ -56,13 +59,8 @@ export function EditProfileForm({
         autoComplete="given-name"
         required
       />
-      <TextField
-        name="age"
-        label="Age"
-        defaultValue={initial.age?.toString() ?? ""}
-        error={errors.age}
-        inputMode="numeric"
-      />
+      <AgeStepper initial={initial.age} error={errors.age} />
+      <GenderPicker initial={initial.gender} error={errors.gender} />
       <TextField
         name="occupation"
         label="What you do"
@@ -97,6 +95,101 @@ export function EditProfileForm({
         {pending ? "Saving…" : "Save"}
       </Button>
     </form>
+  );
+}
+
+const AGE_MIN = 18;
+const AGE_MAX = 99;
+/** Where the stepper starts when no age is set: a typical first-flat age. */
+const AGE_START = 22;
+
+const stepButton =
+  "flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-[1.5px] border-mist bg-white text-[22px] leading-none font-semibold text-ink " +
+  "transition-[transform,opacity] duration-150 hover:-translate-y-px active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40";
+
+/**
+ * Age as a − / + stepper. The number in the middle is also a plain number
+ * input, so someone can type 31 instead of tapping thirteen times. The server
+ * re-validates 18–99; the clamp here only keeps the buttons honest.
+ */
+function AgeStepper({ initial, error }: { initial: number | null; error?: string }) {
+  const [age, setAge] = useState<string>(initial?.toString() ?? "");
+  const n = age === "" ? null : Number(age);
+
+  const step = (delta: number) => {
+    const base = n == null || Number.isNaN(n) ? AGE_START - delta : n;
+    setAge(String(Math.min(AGE_MAX, Math.max(AGE_MIN, base + delta))));
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="field-age" className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">
+        Age
+      </label>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Decrease age"
+          className={stepButton}
+          disabled={n != null && n <= AGE_MIN}
+          onClick={() => step(-1)}
+        >
+          −
+        </button>
+        <input
+          id="field-age"
+          name="age"
+          type="number"
+          inputMode="numeric"
+          min={AGE_MIN}
+          max={AGE_MAX}
+          placeholder="—"
+          value={age}
+          onChange={(e) => setAge(e.target.value)}
+          aria-invalid={!!error}
+          aria-describedby={error ? "field-age-error" : undefined}
+          className={
+            "min-h-11 w-20 [appearance:textfield] rounded-field border-[1.5px] bg-white px-2 py-2 text-center font-display text-[22px] font-bold text-ink outline-none focus:border-blue [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none " +
+            (error ? "border-danger" : "border-mist")
+          }
+        />
+        <button
+          type="button"
+          aria-label="Increase age"
+          className={stepButton}
+          disabled={n != null && n >= AGE_MAX}
+          onClick={() => step(1)}
+        >
+          +
+        </button>
+      </div>
+      {error && (
+        <p id="field-age-error" className="text-[13px] text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const GENDER_OPTIONS = GENDERS.map((value) => ({ value, label: GENDER_LABELS[value] }));
+
+/** One-of-four pills; tapping the selected one again clears it. */
+function GenderPicker({ initial, error }: { initial: string | null; error?: string }) {
+  const [gender, setGender] = useState<string>(initial ?? "");
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id="field-gender-label" className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">
+        Gender
+      </span>
+      <input type="hidden" name="gender" value={gender} />
+      <QuickReplyChips
+        options={GENDER_OPTIONS}
+        selected={gender}
+        onSelect={(value) => setGender((current) => (current === value ? "" : value))}
+      />
+      {error && <p className="text-[13px] text-danger">{error}</p>}
+    </div>
   );
 }
 

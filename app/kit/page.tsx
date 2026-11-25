@@ -27,17 +27,20 @@ const unlocked: MatchListItem = {
   displayName: "Ananya",
   age: 24,
   occupation: "UX designer",
+  employer: "Swiggy",
   avatarUrl: null,
+  budget: { min: 18000, max: 22000 },
   reasons: [
     { key: "sleep", label: "Both night owls" },
     { key: "budget", label: "Same budget" },
   ],
+  reasonCount: 2,
   frictions: [{ key: "guests", label: "Hosts on weekends" }],
   isVerified: true,
 };
 
 // Exactly what the server sends for rank > 2 without an entitlement:
-// no name, no age, no occupation, no photo, one reason tag.
+// no name, age, occupation, employer, budget or photo; one reason tag.
 const locked: MatchListItem = {
   candidateId: "22222222-2222-2222-2222-222222222222",
   rank: 3,
@@ -47,8 +50,11 @@ const locked: MatchListItem = {
   displayName: null,
   age: null,
   occupation: null,
+  employer: null,
   avatarUrl: null,
+  budget: null,
   reasons: [{ key: "cooking", label: "Both cook daily" }],
+  reasonCount: 3,
   frictions: [],
   isVerified: false,
 };

@@ -17,6 +17,7 @@ import {
 export async function updateProfileAction(input: {
   displayName: string;
   age: string;
+  gender: string;
   occupation: string;
   employer: string;
   idealSunday: string;
