@@ -6,6 +6,8 @@
 export interface ReasonTag {
   key: string;
   label: string;
+  /** Icon name from questions.options[].icon / questions.icon (migration 0017). */
+  icon?: string | null;
 }
 
 /**

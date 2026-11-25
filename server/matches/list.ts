@@ -19,9 +19,9 @@ export function toTags(value: unknown): ReasonTag[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     if (!entry || typeof entry !== "object") return [];
-    const { key, label } = entry as Record<string, unknown>;
+    const { key, label, icon } = entry as Record<string, unknown>;
     if (typeof key !== "string" || typeof label !== "string") return [];
-    return [{ key, label }];
+    return [{ key, label, icon: typeof icon === "string" ? icon : null }];
   });
 }
 

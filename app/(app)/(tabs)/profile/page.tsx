@@ -18,8 +18,8 @@ import type { ReactNode } from "react";
  *     nowhere is a worse answer than a row that admits it is not ready.
  *
  * The design also has "Move-in" and "Show me" rows. There is no move-in
- * question and no gender preference in the eleven seeded questions, so those
- * rows are absent rather than faked — an empty row would imply a setting the
+ * question and no gender PREFERENCE (gender itself is on the profile, but the
+ * scorer does not filter on it), so those rows are absent rather than faked — an empty row would imply a setting the
  * user could go and change.
  *
  * Nothing private is read: no phone, no email (§4.1).
@@ -35,8 +35,18 @@ export default async function ProfilePage() {
   // the type checker rather than a case that happens.
   if (!summary) return null;
 
-  const { name, age, work, homeArea, isVerified, role, lookingIn, budget } =
-    summary;
+  const {
+    name,
+    age,
+    gender,
+    work,
+    idealSunday,
+    homeArea,
+    isVerified,
+    role,
+    lookingIn,
+    budget,
+  } = summary;
 
   const subtitle =
     [work, homeArea].filter(Boolean).join(" · ") ||
@@ -67,6 +77,15 @@ export default async function ProfilePage() {
           </div>
           <span className="flex-none text-[14px] font-semibold text-blue">Edit</span>
         </Link>
+
+        {/* --- About you ------------------------------------------------- */}
+        {/* What a match sees on your card. Every row opens the edit form. */}
+        <Group label="// About you">
+          <Row label="Age" value={age?.toString() ?? null} href="/profile/edit" />
+          <Row label="Gender" value={gender} href="/profile/edit" />
+          <Row label="Work" value={work} href="/profile/edit" />
+          <Row label="Ideal Sunday" value={idealSunday} href="/profile/edit" />
+        </Group>
 
         {/* --- What we match you on ------------------------------------- */}
         <Group label="// What we match you on">
