@@ -8,7 +8,7 @@
 -- =============================================================================
 
 begin;
-select plan(15);
+select plan(16);
 
 -- --- Fixtures ---------------------------------------------------------------
 -- handle_new_user() creates the profile and private_contacts rows for each.
@@ -125,6 +125,11 @@ select ok(
 select ok(
   (select age is null and occupation is null from get_match_list() where rank = 3),
   'Rank 3 age and occupation are withheld'
+);
+
+select ok(
+  (select employer is null and budget is null from get_match_list() where rank = 3),
+  'Rank 3 employer and budget are withheld'
 );
 
 select is(
