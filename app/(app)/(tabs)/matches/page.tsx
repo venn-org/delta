@@ -1,11 +1,18 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { BgBlobs } from "@/components/BgBlobs";
 import { ButtonLink } from "@/components/Button";
 import { MatchCard } from "@/components/MatchCard";
 import { RevealOnReach } from "@/components/match/RevealOnReach";
+import { CompleteProfileNudge } from "@/components/match/CompleteProfileNudge";
 import { VennMark } from "@/components/VennMark";
 import { requireStage } from "@/server/auth";
 import { getMatchList, hasUnlockedAll } from "@/server/matches";
+import { getProfileSummary } from "@/server/profile";
+import {
+  isProfileNudgeDismissed,
+  missingProfileFields,
+} from "@/server/profile/nudge";
 import type { MatchListItem } from "@/lib/types";
 
 /**
@@ -26,7 +33,17 @@ export const instant = false;
 
 function LockIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
@@ -38,12 +55,18 @@ export default async function MatchesPage() {
   // claimed has no business on a match list, and belongs back in the chat.
   await requireStage("app");
 
-  const [matches, unlocked] = await Promise.all([
+  const [matches, unlocked, summary, nudgeDismissed] = await Promise.all([
     getMatchList(),
     hasUnlockedAll(),
+    getProfileSummary(),
+    isProfileNudgeDismissed(),
   ]);
 
-  if (matches.length === 0) return <NoMatches />;
+  const missing = nudgeDismissed ? [] : missingProfileFields(summary);
+  const nudge =
+    missing.length > 0 ? <CompleteProfileNudge missing={missing} /> : null;
+
+  if (matches.length === 0) return <NoMatches nudge={nudge} />;
 
   const open = matches.filter((match) => !match.isLocked);
   const locked = matches.filter((match) => match.isLocked);
@@ -64,6 +87,8 @@ export default async function MatchesPage() {
             {unlocked ? "Unlocked" : "Free plan"}
           </span>
         </header>
+
+        {nudge}
 
         <div>
           <p className="font-mono text-[11px] tracking-[0.12em] text-indigo uppercase">
@@ -159,35 +184,41 @@ function UnlockBar({ locked }: { locked: MatchListItem[] }) {
  * pretend to tell them apart: the matcher has not run yet, or it ran and
  * found nobody. Either way the honest thing to offer is a wider search.
  */
-function NoMatches() {
+function NoMatches({ nudge }: { nudge: ReactNode }) {
   return (
-    <div className="relative min-h-full">
+    <div className="relative min-h-full bg-canvas">
       <BgBlobs />
 
-      <div className="relative z-10 flex min-h-full flex-col items-center justify-center gap-3.5 bg-paper px-8 py-12 text-center">
-        <span aria-hidden="true" className="relative h-16 w-[102px] opacity-50">
-          <span className="absolute top-0 left-0 h-16 w-16 rounded-full bg-blue opacity-90" />
-          <span className="absolute top-0 right-0 h-16 w-16 rounded-full bg-violet opacity-85" />
-        </span>
-
-        <h1 className="mt-3 font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
-          No matches yet
-        </h1>
-        <p className="text-[15px] leading-relaxed text-slate">
-          Nobody fits your area and budget right now. Widen either one, or
-          we&apos;ll tell you when someone new joins.
-        </p>
-
-        <div className="mt-3 flex w-full flex-col gap-2.5">
-          <ButtonLink href="/onboarding/chat" block>
-            Widen my search
-          </ButtonLink>
-          <Link
-            href="/profile"
-            className="text-[14px] font-semibold text-blue no-underline"
+      <div className="relative z-10 flex min-h-full flex-col gap-3.5 px-gutter py-5">
+        {nudge}
+        <div className="flex flex-1 flex-col items-center justify-center gap-3.5 px-4 py-8 text-center">
+          <span
+            aria-hidden="true"
+            className="relative h-16 w-[102px] opacity-50"
           >
-            Notify me instead
-          </Link>
+            <span className="absolute top-0 left-0 h-16 w-16 rounded-full bg-blue opacity-90" />
+            <span className="absolute top-0 right-0 h-16 w-16 rounded-full bg-violet opacity-85" />
+          </span>
+
+          <h1 className="mt-3 font-display text-[28px] leading-[1.15] font-bold tracking-[-0.03em] text-ink">
+            No matches yet
+          </h1>
+          <p className="text-[15px] leading-relaxed text-slate">
+            Nobody fits your area and budget right now. Widen either one, or
+            we&apos;ll tell you when someone new joins.
+          </p>
+
+          <div className="mt-3 flex w-full flex-col gap-2.5">
+            <ButtonLink href="/onboarding/chat" block>
+              Widen my search
+            </ButtonLink>
+            <Link
+              href="/profile"
+              className="text-[14px] font-semibold text-blue no-underline"
+            >
+              Notify me instead
+            </Link>
+          </div>
         </div>
       </div>
     </div>

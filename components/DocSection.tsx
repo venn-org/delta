@@ -13,7 +13,7 @@ export function DocSection({
       <h2 className="font-display text-[18px] leading-snug font-bold tracking-[-0.03em] text-ink">
         {title}
       </h2>
-      <div className="flex flex-col gap-2 text-[14.5px] leading-relaxed text-slate [&_li]:ml-4 [&_li]:list-disc [&_strong]:text-ink">
+      <div className="flex flex-col gap-2 text-[14.5px] leading-relaxed text-slate [&_li]:ml-4 [&_li]:list-disc [&_strong]:text-ink [&_a]:font-semibold [&_a]:text-blue">
         {children}
       </div>
     </section>

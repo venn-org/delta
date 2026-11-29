@@ -58,7 +58,6 @@ const detailSchema = z.object({
     employer: z.string().nullable(),
     avatarPath: z.string().nullable(),
     idealSunday: z.string().nullable(),
-    petPeeve: z.string().nullable(),
     isVerified: z.boolean().nullable(),
     areaName: z.string().nullable(),
   }),
@@ -117,8 +116,6 @@ export async function getMatchDetail(
 
   const byKey = new Map(questions.map((q) => [q.key, q]));
 
-  const theirPetPeeve = answers.find((a) => a.key === "pet_peeve")?.theirs;
-
   const comparisons: AnswerComparison[] = answers.flatMap((row) => {
     const question = byKey.get(row.key);
     if (SKIPPED_KEYS.has(row.key) || question?.answerKind === "free_text") {
@@ -155,9 +152,6 @@ export async function getMatchDetail(
       avatarUrl: null,
       isVerified: profile.isVerified === true,
       idealSunday: profile.idealSunday,
-      petPeeve:
-        profile.petPeeve ??
-        label(byKey.get("pet_peeve"), theirPetPeeve),
       frictions: toTags(frictions),
       answers: comparisons,
       hiSent: status === "pending" || status === "accepted",

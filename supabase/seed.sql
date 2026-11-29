@@ -49,53 +49,53 @@ select
   p.name, p.age, p.occupation, p.employer, p.city,
   -- 30% flat-owners: two owners never match, so the mix matters.
   case when p.n % 10 in (3, 6, 9) then 'haver' else 'seeker' end::user_role as role,
-  p.sunday, p.peeve
+  p.sunday
 from (values
   -- Mumbai
-  ( 1, 'Aarav Mehta',      26, 'Product designer',     'Swiggy',        'mumbai',    'Long breakfast, Marine Drive walk, nap.',          'Dishes left "to soak" for three days.'),
-  ( 2, 'Isha Kapoor',      24, 'Data analyst',         'Fractal',       'mumbai',    'Farmers market then a slow cook-up.',              'Wet towels on the bed.'),
-  ( 3, 'Rohan Desai',      29, 'Chartered accountant', 'Deloitte',      'mumbai',    'Cricket at Oval Maidan, then biryani.',            'Loud phone calls at midnight.'),
-  ( 4, 'Ananya Iyer',      27, 'Software engineer',    'Morgan Stanley','mumbai',    'Reading in a café in Bandra.',                     'Using my groceries without asking.'),
-  ( 5, 'Kabir Shah',       31, 'Brand manager',        'Hindustan Unilever','mumbai','Sunrise cycling, then sleeping all afternoon.',    'Shoes everywhere in the hall.'),
-  ( 6, 'Meera Nair',       25, 'Copywriter',           'Ogilvy',        'mumbai',    'Gallery hopping in Kala Ghoda.',                   'Never replacing the toilet roll.'),
-  ( 7, 'Vihaan Joshi',     23, 'Backend developer',    'CRED',          'mumbai',    'Gaming marathon with friends.',                    'Passive-aggressive sticky notes.'),
-  ( 8, 'Sara Fernandes',   28, 'Architect',            'Studio Mumbai', 'mumbai',    'Sketching at Bandstand.',                          'Hair in the drain.'),
-  ( 9, 'Arjun Kulkarni',   33, 'Investment banker',    'Kotak',         'mumbai',    'Brunch and a long swim.',                          'Leaving the AC on all day.'),
-  (10, 'Tara Bhatt',       22, 'UX researcher',        'Zepto',         'mumbai',    'Thrifting in Colaba Causeway.',                    'Uninvited overnight guests.'),
+  ( 1, 'Aarav Mehta',      26, 'Product designer',     'Swiggy',        'mumbai',    'Long breakfast, Marine Drive walk, nap.'),
+  ( 2, 'Isha Kapoor',      24, 'Data analyst',         'Fractal',       'mumbai',    'Farmers market then a slow cook-up.'),
+  ( 3, 'Rohan Desai',      29, 'Chartered accountant', 'Deloitte',      'mumbai',    'Cricket at Oval Maidan, then biryani.'),
+  ( 4, 'Ananya Iyer',      27, 'Software engineer',    'Morgan Stanley','mumbai',    'Reading in a café in Bandra.'),
+  ( 5, 'Kabir Shah',       31, 'Brand manager',        'Hindustan Unilever','mumbai','Sunrise cycling, then sleeping all afternoon.'),
+  ( 6, 'Meera Nair',       25, 'Copywriter',           'Ogilvy',        'mumbai',    'Gallery hopping in Kala Ghoda.'),
+  ( 7, 'Vihaan Joshi',     23, 'Backend developer',    'CRED',          'mumbai',    'Gaming marathon with friends.'),
+  ( 8, 'Sara Fernandes',   28, 'Architect',            'Studio Mumbai', 'mumbai',    'Sketching at Bandstand.'),
+  ( 9, 'Arjun Kulkarni',   33, 'Investment banker',    'Kotak',         'mumbai',    'Brunch and a long swim.'),
+  (10, 'Tara Bhatt',       22, 'UX researcher',        'Zepto',         'mumbai',    'Thrifting in Colaba Causeway.'),
   -- Delhi
-  (11, 'Dev Malhotra',     27, 'Consultant',           'BCG',           'delhi',     'Parathas in Old Delhi, then a movie.',             'Borrowing chargers and never returning them.'),
-  (12, 'Riya Sethi',       25, 'Journalist',           'The Print',     'delhi',     'Lodhi Garden with a book.',                        'Smoking on the balcony.'),
-  (13, 'Kunal Arora',      30, 'Lawyer',               'Khaitan & Co',  'delhi',     'Squash and a big lunch.',                          'Dirty dishes in the sink overnight.'),
-  (14, 'Naina Gupta',      24, 'Frontend developer',   'Zomato',        'delhi',     'Hauz Khas cafés and people-watching.',             'Blasting music early in the morning.'),
-  (15, 'Aditya Verma',     28, 'Civil servant aspirant','Self',         'delhi',     'Studying, then chai with friends.',                'Noise after 11pm.'),
-  (16, 'Pooja Chawla',     26, 'HR business partner',  'Airtel',        'delhi',     'Yoga, then a long phone call home.',               'Food left out on the counter.'),
-  (17, 'Siddharth Rao',    29, 'Product manager',      'Paytm',         'delhi',     'Running club, then brunch.',                       'Unpaid bills on the fridge.'),
-  (18, 'Zoya Khan',        23, 'Fashion designer',     'Sabyasachi',    'delhi',     'Sarojini market haul.',                            'Taking my clothes without asking.'),
-  (19, 'Harsh Bansal',     32, 'Doctor',               'AIIMS',         'delhi',     'Sleeping in. Seriously, all day.',                 'Leaving the main door unlocked.'),
-  (20, 'Ira Sood',         27, 'Teacher',              'DPS',           'delhi',     'Baking and a slow coffee.',                        'Messy shared fridge.'),
+  (11, 'Dev Malhotra',     27, 'Consultant',           'BCG',           'delhi',     'Parathas in Old Delhi, then a movie.'),
+  (12, 'Riya Sethi',       25, 'Journalist',           'The Print',     'delhi',     'Lodhi Garden with a book.'),
+  (13, 'Kunal Arora',      30, 'Lawyer',               'Khaitan & Co',  'delhi',     'Squash and a big lunch.'),
+  (14, 'Naina Gupta',      24, 'Frontend developer',   'Zomato',        'delhi',     'Hauz Khas cafés and people-watching.'),
+  (15, 'Aditya Verma',     28, 'Civil servant aspirant','Self',         'delhi',     'Studying, then chai with friends.'),
+  (16, 'Pooja Chawla',     26, 'HR business partner',  'Airtel',        'delhi',     'Yoga, then a long phone call home.'),
+  (17, 'Siddharth Rao',    29, 'Product manager',      'Paytm',         'delhi',     'Running club, then brunch.'),
+  (18, 'Zoya Khan',        23, 'Fashion designer',     'Sabyasachi',    'delhi',     'Sarojini market haul.'),
+  (19, 'Harsh Bansal',     32, 'Doctor',               'AIIMS',         'delhi',     'Sleeping in. Seriously, all day.'),
+  (20, 'Ira Sood',         27, 'Teacher',              'DPS',           'delhi',     'Baking and a slow coffee.'),
   -- Bangalore
-  (21, 'Nikhil Reddy',     26, 'ML engineer',          'Flipkart',      'bangalore', 'Nandi Hills sunrise ride.',                        'Hogging the bathroom in the morning.'),
-  (22, 'Diya Menon',       24, 'Software engineer',    'Razorpay',      'bangalore', 'Microbrewery hopping in Indiranagar.',             'Leaving lights on everywhere.'),
-  (23, 'Rahul Shetty',     30, 'Engineering manager',  'Atlassian',     'bangalore', 'Cooking a big Mangalorean lunch.',                 'Not taking the trash out.'),
-  (24, 'Kavya Prasad',     25, 'Data scientist',       'Swiggy',        'bangalore', 'Cubbon Park and a book.',                          'Loud video calls in the living room.'),
-  (25, 'Aman Jain',        28, 'Founder',              'Stealth startup','bangalore','Working, honestly. Then a long nap.',              'Passive-aggressive WhatsApp messages.'),
-  (26, 'Sneha Pillai',     27, 'QA engineer',          'Infosys',       'bangalore', 'Pottery class in Koramangala.',                    'Clothes left in the washing machine.'),
-  (27, 'Varun Hegde',      29, 'DevOps engineer',      'PhonePe',       'bangalore', 'Trekking somewhere in Coorg.',                     'Never cleaning the stove.'),
-  (28, 'Anika Das',        23, 'Product analyst',      'Meesho',        'bangalore', 'Board games with flatmates.',                      'Eating in bed.'),
-  (29, 'Pranav Nair',      34, 'Solutions architect',  'Microsoft',     'bangalore', 'Brunch at a different place every week.',          'Overnight guests on weeknights.'),
-  (30, 'Leela Krishnan',   26, 'Illustrator',          'Freelance',     'bangalore', 'Sketching at Lalbagh.',                            'Strong smells from cooking at 1am.'),
+  (21, 'Nikhil Reddy',     26, 'ML engineer',          'Flipkart',      'bangalore', 'Nandi Hills sunrise ride.'),
+  (22, 'Diya Menon',       24, 'Software engineer',    'Razorpay',      'bangalore', 'Microbrewery hopping in Indiranagar.'),
+  (23, 'Rahul Shetty',     30, 'Engineering manager',  'Atlassian',     'bangalore', 'Cooking a big Mangalorean lunch.'),
+  (24, 'Kavya Prasad',     25, 'Data scientist',       'Swiggy',        'bangalore', 'Cubbon Park and a book.'),
+  (25, 'Aman Jain',        28, 'Founder',              'Stealth startup','bangalore','Working, honestly. Then a long nap.'),
+  (26, 'Sneha Pillai',     27, 'QA engineer',          'Infosys',       'bangalore', 'Pottery class in Koramangala.'),
+  (27, 'Varun Hegde',      29, 'DevOps engineer',      'PhonePe',       'bangalore', 'Trekking somewhere in Coorg.'),
+  (28, 'Anika Das',        23, 'Product analyst',      'Meesho',        'bangalore', 'Board games with flatmates.'),
+  (29, 'Pranav Nair',      34, 'Solutions architect',  'Microsoft',     'bangalore', 'Brunch at a different place every week.'),
+  (30, 'Leela Krishnan',   26, 'Illustrator',          'Freelance',     'bangalore', 'Sketching at Lalbagh.'),
   -- Hyderabad
-  (31, 'Sai Teja',         25, 'Software engineer',    'Google',        'hyderabad', 'Biryani crawl, no regrets.',                       'Taking forever to split bills.'),
-  (32, 'Ananya Rao',       27, 'Pharma researcher',    'Dr. Reddy''s',  'hyderabad', 'Long drive to Gandipet.',                          'Leaving the gas on.'),
-  (33, 'Faiz Ahmed',       29, 'Product designer',     'Amazon',        'hyderabad', 'Charminar mornings and Irani chai.',               'Shoes inside the house.'),
-  (34, 'Lakshmi Varma',    24, 'Business analyst',     'Deloitte',      'hyderabad', 'Badminton, then a long lunch.',                    'Clutter on the dining table.'),
-  (35, 'Karthik Reddy',    31, 'Cloud engineer',       'Microsoft',     'hyderabad', 'Watching F1 with friends.',                        'Noise during work calls.'),
-  (36, 'Shreya Bose',      26, 'Content strategist',   'Freelance',     'hyderabad', 'Café hopping in Jubilee Hills.',                   'Using my stuff without asking.'),
-  (37, 'Manav Agarwal',    28, 'Sales lead',           'Salesforce',    'hyderabad', 'Gym, then a huge brunch.',                         'Dishes piling up.'),
-  (38, 'Divya Sharma',     23, 'Graduate student',     'IIIT Hyderabad','hyderabad', 'Library, then street food.',                       'Loud music late at night.'),
-  (39, 'Rajat Mishra',     32, 'Finance manager',      'Novartis',      'hyderabad', 'Cooking for friends.',                             'Not restocking shared groceries.'),
-  (40, 'Nandini Rao',      27, 'Physiotherapist',      'Apollo',        'hyderabad', 'Early run around Hussain Sagar.',                  'Wet floors in the bathroom.')
-) as p(n, name, age, occupation, employer, city, sunday, peeve);
+  (31, 'Sai Teja',         25, 'Software engineer',    'Google',        'hyderabad', 'Biryani crawl, no regrets.'),
+  (32, 'Ananya Rao',       27, 'Pharma researcher',    'Dr. Reddy''s',  'hyderabad', 'Long drive to Gandipet.'),
+  (33, 'Faiz Ahmed',       29, 'Product designer',     'Amazon',        'hyderabad', 'Charminar mornings and Irani chai.'),
+  (34, 'Lakshmi Varma',    24, 'Business analyst',     'Deloitte',      'hyderabad', 'Badminton, then a long lunch.'),
+  (35, 'Karthik Reddy',    31, 'Cloud engineer',       'Microsoft',     'hyderabad', 'Watching F1 with friends.'),
+  (36, 'Shreya Bose',      26, 'Content strategist',   'Freelance',     'hyderabad', 'Café hopping in Jubilee Hills.'),
+  (37, 'Manav Agarwal',    28, 'Sales lead',           'Salesforce',    'hyderabad', 'Gym, then a huge brunch.'),
+  (38, 'Divya Sharma',     23, 'Graduate student',     'IIIT Hyderabad','hyderabad', 'Library, then street food.'),
+  (39, 'Rajat Mishra',     32, 'Finance manager',      'Novartis',      'hyderabad', 'Cooking for friends.'),
+  (40, 'Nandini Rao',      27, 'Physiotherapist',      'Apollo',        'hyderabad', 'Early run around Hussain Sagar.')
+) as p(n, name, age, occupation, employer, city, sunday);
 
 -- --- auth.users ---------------------------------------------------------------
 -- handle_new_user creates the profile and private_contacts rows. Token columns
@@ -168,7 +168,6 @@ cross join lateral (values
   ('pets', jsonb_build_object('choice',
     (array['love', 'none_open', 'none_open', 'no_pets'])[1 + pg_temp.demo_pick(d.n, 'pets', 4)])),
 
-  ('pet_peeve', jsonb_build_object('text', d.peeve))
 ) as a(key, value)
 where exists (select 1 from questions q where q.key = a.key and q.is_active);
 
@@ -182,7 +181,6 @@ set role         = d.role,
     occupation   = d.occupation,
     employer     = d.employer,
     ideal_sunday = d.sunday,
-    pet_peeve    = d.peeve,
     status       = 'active',
     home_area_id = home_area_from_answer(
       (select a.value from answers a where a.user_id = d.id and a.question_key = 'locality'))
