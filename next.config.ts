@@ -42,11 +42,15 @@ const nextConfig: NextConfig = {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
           },
-          // No route uses the camera, microphone or location yet. Verification
-          // selfies (phase 6) will need camera, so this gets revisited then.
+          // Location is allowed for our own pages only: the onboarding
+          // location picker offers "Use my current location". With
+          // `geolocation=()` the browser rejects the request as
+          // PERMISSION_DENIED without ever showing the prompt. No route uses
+          // the camera or microphone yet; verification selfies (phase 6) will
+          // need camera, so this gets revisited then.
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value: "camera=(), microphone=(), geolocation=(self)",
           },
         ],
       },

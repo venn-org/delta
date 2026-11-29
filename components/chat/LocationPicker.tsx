@@ -197,6 +197,13 @@ export function LocationPicker({
       setMessage("Location isn't available on this device. Search for an area instead.");
       return;
     }
+    // Browsers only offer location on https (or localhost). Elsewhere — e.g.
+    // the dev server opened on a phone via http://192.168… — they refuse
+    // without a prompt, which would otherwise read as "permission is off".
+    if (!window.isSecureContext) {
+      setMessage("Location only works over a secure (https) connection. Search for an area instead.");
+      return;
+    }
     setGeoBusy(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
