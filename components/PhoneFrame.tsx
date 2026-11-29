@@ -22,11 +22,11 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 hidden overflow-hidden min-[861px]:block"
       >
         <div
-          className="venn-blob-a absolute rounded-full bg-blue opacity-[0.09] blur-[30px]"
+          className="venn-blob-a absolute rounded-full venn-glow text-blue opacity-[0.09]"
           style={{ width: 1100, height: 1100, left: -450, top: -400 }}
         />
         <div
-          className="venn-blob-b absolute rounded-full bg-violet opacity-[0.09] blur-[30px]"
+          className="venn-blob-b absolute rounded-full venn-glow text-violet opacity-[0.09]"
           style={{ width: 1000, height: 1000, right: -400, bottom: -350 }}
         />
       </div>

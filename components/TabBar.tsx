@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 const tabs = [
   { href: "/chats", label: "Chats", icon: ChatsIcon },
-  { href: "/matches", label: "Matched", icon: MatchedIcon },
+  { href: "/matches", label: "Matches", icon: MatchedIcon },
   { href: "/profile", label: "Profile", icon: ProfileIcon },
 ] as const;
 

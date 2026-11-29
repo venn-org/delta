@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { MatchListItem, ReasonTag } from "@/lib/types";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * The match list, exactly as the database chose to reveal it.
@@ -15,14 +16,22 @@ import type { MatchListItem, ReasonTag } from "@/lib/types";
  */
 
 /** `reasons` and `frictions` arrive as jsonb, so they are `unknown` to us. */
-function toTags(value: unknown): ReasonTag[] {
+export function toTags(value: unknown): ReasonTag[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
     if (!entry || typeof entry !== "object") return [];
-    const { key, label } = entry as Record<string, unknown>;
+    const { key, label, icon } = entry as Record<string, unknown>;
     if (typeof key !== "string" || typeof label !== "string") return [];
-    return [{ key, label }];
+    return [{ key, label, icon: typeof icon === "string" ? icon : null }];
   });
+}
+
+/** A budget answer is jsonb `{min,max}`; anything else is treated as absent. */
+function toBudget(value: unknown): MatchListItem["budget"] {
+  if (!value || typeof value !== "object") return null;
+  const { min, max } = value as Record<string, unknown>;
+  if (typeof min !== "number" || typeof max !== "number") return null;
+  return { min, max };
 }
 
 export async function getMatchList(): Promise<MatchListItem[]> {
@@ -42,11 +51,14 @@ export async function getMatchList(): Promise<MatchListItem[]> {
     displayName: row.display_name,
     age: row.age,
     occupation: row.occupation,
+    employer: row.employer,
+    budget: toBudget(row.budget),
     // A path, not a URL. Signed URLs are minted server-side after a
     // visibility check, and the avatars bucket does not exist yet — so there
     // is nothing to sign and this stays null until photo upload lands.
     avatarUrl: null,
     reasons: toTags(row.reasons),
+    reasonCount: row.reason_count ?? 0,
     frictions: toTags(row.frictions),
     isVerified: row.is_verified,
   }));
@@ -55,9 +67,7 @@ export async function getMatchList(): Promise<MatchListItem[]> {
 /** Whether this viewer has paid to see the whole list. */
 export async function hasUnlockedAll(): Promise<boolean> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return false;
 
   const { data, error } = await supabase.rpc("has_entitlement", {

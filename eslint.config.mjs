@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local tooling, not app code (git-ignored via .git/info/exclude).
+    ".trail/**",
   ]),
 
   // --- Service-role containment (docs/ARCHITECTURE.md §3.2) ----------------

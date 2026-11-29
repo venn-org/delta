@@ -1,5 +1,6 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { cacheLife } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { Question, QuestionOption } from "@/lib/answers";
 
 /** Scale questions render 1–5 with these rungs. */
@@ -8,15 +9,22 @@ const SCALE_LABELS = ["Messy", "Chill", "Fine", "Pretty tidy", "Spotless"];
 /**
  * Loads the live question set for the onboarding chat.
  *
- * Read with the user-scoped client: `questions` and `areas` both grant SELECT
- * to `anon`, which is what the chat runs as before signup (§6.5).
+ * Read as `anon`: `questions` and `areas` both grant SELECT to it, which is
+ * what the chat runs as before signup (§6.5). The result is the same for
+ * every visitor, so it is cached across requests rather than re-read by every
+ * guard and match-detail render. The cost is that a change made straight in
+ * the database (a question edit, flipping `areas.is_live`) can take up to an
+ * hour to appear — a deploy clears it immediately.
  *
  * `area_multi` questions carry no options of their own — the choices are the
  * live coverage areas, so launching a new neighbourhood is an UPDATE to
  * `areas.is_live` and nothing else (§4.4).
  */
 export async function loadQuestions(): Promise<Question[]> {
-  const supabase = await createClient();
+  "use cache";
+  cacheLife("hours");
+
+  const supabase = createPublicClient();
 
   const [{ data: rows, error }, { data: areas }] = await Promise.all([
     supabase

@@ -14,15 +14,6 @@ function VerifiedBadge() {
   );
 }
 
-function LockIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="10" width="16" height="10" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
-
 /**
  * Position in the list. `rank` comes from match_results, so it is the
  * scorer's ordering rather than the array index — a card that gets filtered
@@ -36,13 +27,38 @@ function Rank({ rank }: { rank: number }) {
   );
 }
 
+function PinIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
 /**
- * Match card, locked and unlocked.
+ * Avatar colours, in list order as Results-locked.dc.html shows them. Keyed
+ * by rank rather than by anything about the person, so a locked card's colour
+ * carries no information.
+ */
+const AVATAR_COLORS = ["#335CFF", "#8A5BFF", "#3A2FD6", "#0F766E"];
+const avatarColor = (rank: number) =>
+  AVATAR_COLORS[(rank - 1) % AVATAR_COLORS.length];
+
+/** ₹18000–22000 → "₹18–22k/mo". */
+function formatBudget({ min, max }: { min: number; max: number }) {
+  const k = (rupees: number) => Number((rupees / 1000).toFixed(1));
+  return min === max ? `₹${k(min)}k/mo` : `₹${k(min)}–${k(max)}k/mo`;
+}
+
+/**
+ * Match card, locked and unlocked — Results-locked.dc.html.
  *
  * The locked variant is NOT the unlocked one with a blur on top. The server
- * never sends a name, a photo URL or a second reason tag for a locked match
- * (docs/ARCHITECTURE.md §6.1), so this renders a placeholder because there is
- * genuinely nothing to show. Reading the DOM reveals nothing.
+ * never sends a name, employer, budget, photo or second reason tag for a
+ * locked match (docs/ARCHITECTURE.md §6.1), so the blurred avatar and grey
+ * bars are placeholders: there is genuinely nothing behind them, and reading
+ * the DOM reveals nothing.
  */
 export function MatchCard({ match }: { match: MatchListItem }) {
   const {
@@ -54,77 +70,127 @@ export function MatchCard({ match }: { match: MatchListItem }) {
     displayName,
     age,
     occupation,
+    employer,
     avatarUrl,
+    budget,
     reasons,
+    reasonCount,
+    frictions,
     isVerified,
   } = match;
 
-  const body = (
+  const hiddenReasons = Math.max(0, reasonCount - reasons.length);
+
+  const body = isLocked ? (
     <>
       <div className="flex items-center gap-3">
-        <Avatar name={displayName} src={avatarUrl} size="lg" />
-
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {isLocked ? (
-            <>
-              <span className="flex items-center gap-2">
-                <Rank rank={rank} />
-                {/* A neutral bar, not obscured text — no name was ever sent. */}
-                <span
-                  aria-hidden="true"
-                  className="h-[15px] w-24 rounded-pill bg-mist"
-                />
-              </span>
-              <span className="mt-1 text-[13px] text-slate">
-                {areaName ?? "Nearby"}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="flex items-center gap-2 truncate text-[17px] font-bold text-ink">
-                <Rank rank={rank} />
-                {displayName}
-                {age != null && `, ${age}`}
-                {isVerified && <VerifiedBadge />}
-              </span>
-              <span className="truncate text-[13px] text-slate">
-                {[occupation, areaName].filter(Boolean).join(" · ")}
-              </span>
-            </>
-          )}
+        {/*
+          Decorative only: a coloured disc with a placeholder letter, blurred
+          to match the design. The letter comes from the rank, not the person.
+        */}
+        <span aria-hidden="true" className="flex-none blur-[6px]">
+          <Avatar
+            name={String.fromCharCode(65 + ((rank * 7) % 26))}
+            size="card"
+            color={avatarColor(rank)}
+          />
+        </span>
+        <div className="flex-1">
+          <span className="flex items-center gap-2">
+            <Rank rank={rank} />
+            <span aria-hidden="true" className="h-4 w-[90px] rounded-[6px] bg-mist" />
+          </span>
+          <span aria-hidden="true" className="mt-1.5 block h-3 w-[130px] rounded-[6px] bg-canvas" />
         </div>
-
         <MatchPill score={score} />
       </div>
 
-      {reasons.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+      {(reasons.length > 0 || hiddenReasons > 0) && (
+        <div className="flex flex-wrap gap-1.5">
           {reasons.map((reason) => (
-            <Tag key={reason.key} kind="match">
+            <Tag key={reason.key} kind="match" icon={reason.icon}>
               {reason.label}
             </Tag>
           ))}
+          {hiddenReasons > 0 && (
+            <Tag kind="more">
+              +{hiddenReasons} more {hiddenReasons === 1 ? "reason" : "reasons"}
+            </Tag>
+          )}
         </div>
       )}
 
-      {isLocked && (
-        <p className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-blue">
-          <LockIcon />
-          Unlock to see who this is
-        </p>
+      {areaName && (
+        <div className="flex items-center gap-1.5 text-[13px] text-slate">
+          <PinIcon />
+          {areaName}
+        </div>
+      )}
+    </>
+  ) : (
+    <>
+      <div className="flex items-center gap-3">
+        <Avatar name={displayName} src={avatarUrl} size="card" color={avatarColor(rank)} />
+        <div className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <Rank rank={rank} />
+            <span className="truncate font-display text-[20px] font-bold tracking-[-0.03em] text-ink">
+              {/* First name, as the design shows it: "Ananya, 24". */}
+              {displayName?.trim().split(/\s+/)[0]}
+              {age != null && `, ${age}`}
+            </span>
+            {isVerified && <VerifiedBadge />}
+          </span>
+          {(occupation || employer) && (
+            <span className="block truncate text-[13.5px] text-slate">
+              {[occupation, employer].filter(Boolean).join(", ")}
+            </span>
+          )}
+        </div>
+        <MatchPill score={score} />
+      </div>
+
+      {(areaName || budget) && (
+        <div className="flex gap-3.5 text-[13.5px] text-slate">
+          {areaName && (
+            <span className="flex items-center gap-1">
+              <PinIcon />
+              {areaName}
+            </span>
+          )}
+          {budget && <span>{formatBudget(budget)}</span>}
+        </div>
+      )}
+
+      {(reasons.length > 0 || frictions.length > 0) && (
+        <div className="flex flex-wrap gap-1.5">
+          {reasons.map((reason) => (
+            <Tag key={reason.key} kind="match" icon={reason.icon}>
+              {reason.label}
+            </Tag>
+          ))}
+          {frictions.map((friction) => (
+            <Tag key={friction.key} kind="friction">
+              {friction.label}
+            </Tag>
+          ))}
+        </div>
       )}
     </>
   );
 
   const classes = cn(
-    "block rounded-card bg-white p-4 no-underline shadow-card",
+    "flex flex-col gap-3 overflow-hidden rounded-card bg-white p-4 no-underline shadow-card",
     "transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift",
   );
 
   // A locked card links to the paywall, never to the detail route — which
   // would 403 anyway, since the server re-checks the entitlement there.
   return (
-    <article className="venn-rise">
+    <article
+      className="venn-rise"
+      aria-label={isLocked ? `Locked match #${rank}` : undefined}
+    >
       <Link
         href={isLocked ? "/unlock" : `/matches/${candidateId}`}
         className={classes}

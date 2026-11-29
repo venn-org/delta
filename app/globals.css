@@ -249,6 +249,14 @@
     animation: venn-grow 0.9s var(--ease-venn) 0.2s both;
   }
 
+  /* A soft coloured disc in `currentColor` — the background blobs. A
+     gradient instead of `filter: blur()`, which is far costlier to paint and
+     composite on low-end phones. Solid to 70%, fading out by the edge. */
+  .venn-glow {
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, currentColor 70%, transparent);
+  }
+
   .venn-blob-a {
     animation: venn-drift 14s ease-in-out infinite;
   }

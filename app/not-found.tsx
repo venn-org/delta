@@ -15,11 +15,11 @@ export default function NotFound() {
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div
-          className="venn-blob-a absolute rounded-full bg-blue opacity-[0.07] blur-[30px]"
+          className="venn-blob-a absolute rounded-full venn-glow text-blue opacity-[0.07]"
           style={{ width: 420, height: 420, left: -170, top: -150 }}
         />
         <div
-          className="venn-blob-b absolute rounded-full bg-violet opacity-[0.07] blur-[30px]"
+          className="venn-blob-b absolute rounded-full venn-glow text-violet opacity-[0.07]"
           style={{ width: 380, height: 380, right: -150, bottom: -130 }}
         />
       </div>

@@ -27,17 +27,20 @@ const unlocked: MatchListItem = {
   displayName: "Ananya",
   age: 24,
   occupation: "UX designer",
+  employer: "Swiggy",
   avatarUrl: null,
+  budget: { min: 18000, max: 22000 },
   reasons: [
-    { key: "sleep", label: "Both night owls" },
-    { key: "budget", label: "Same budget" },
+    { key: "sleep", label: "Both night owls", icon: "moon" },
+    { key: "budget", label: "Budgets overlap", icon: "rupee" },
   ],
+  reasonCount: 2,
   frictions: [{ key: "guests", label: "Hosts on weekends" }],
   isVerified: true,
 };
 
 // Exactly what the server sends for rank > 2 without an entitlement:
-// no name, no age, no occupation, no photo, one reason tag.
+// no name, age, occupation, employer, budget or photo; one reason tag.
 const locked: MatchListItem = {
   candidateId: "22222222-2222-2222-2222-222222222222",
   rank: 3,
@@ -47,8 +50,11 @@ const locked: MatchListItem = {
   displayName: null,
   age: null,
   occupation: null,
+  employer: null,
   avatarUrl: null,
-  reasons: [{ key: "cooking", label: "Both cook daily" }],
+  budget: null,
+  reasons: [{ key: "cooking", label: "Both cook most days", icon: "utensils" }],
+  reasonCount: 3,
   frictions: [],
   isVerified: false,
 };
@@ -101,7 +107,7 @@ export default function KitPage() {
 
       <Section title="Tags & pill">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag kind="match">Both night owls</Tag>
+          <Tag kind="match" icon="moon">Both night owls</Tag>
           <Tag kind="friction">Hosts on weekends</Tag>
           <MatchPill score={94} />
         </div>

@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession, loadQuestions } from "@/server/onboarding";
+import { getCurrentUser } from "./user";
 
 /**
  * Where does this person belong?
@@ -52,18 +53,12 @@ export interface Position {
  * out of their own accounts.
  */
 export async function resolvePosition(): Promise<Position> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const session = await getSession();
-  const answered = session ? Object.keys(session.answers).length : 0;
-  const resumePath = answered > 0 ? "/onboarding/chat" : "/onboarding";
+  const user = await getCurrentUser();
 
   if (user) {
     // `status` only leaves 'onboarding' when claim_onboarding_session runs,
     // so it is the authoritative "has this person finished?" flag.
+    const supabase = await createClient();
     const { data: profile } = await supabase
       .from("profiles")
       .select("status")
@@ -76,16 +71,15 @@ export async function resolvePosition(): Promise<Position> {
     // user back through the questions costs them a minute, while letting one
     // through to the app on a failed read is the mistake this function
     // exists to prevent.
-    if (!profile) {
-      return { stage: "onboarding", path: resumePath };
-    }
-
-    if (profile.status !== "onboarding") {
+    if (profile && profile.status !== "onboarding") {
       return { stage: "app", path: "/matches" };
     }
-    return { stage: "onboarding", path: resumePath };
+    // Only now does the anonymous session matter: it decides which onboarding
+    // screen to resume on. A finished user, the common case, never reads it.
+    return { stage: "onboarding", path: resumePath(await answeredCount()) };
   }
 
+  const answered = await answeredCount();
   if (answered === 0) return { stage: "onboarding", path: "/onboarding" };
 
   const questions = await loadQuestions();
@@ -93,6 +87,16 @@ export async function resolvePosition(): Promise<Position> {
     return { stage: "signin", path: "/signin" };
   }
   return { stage: "onboarding", path: "/onboarding/chat" };
+}
+
+/** How many questions the anonymous onboarding session has answered. */
+async function answeredCount(): Promise<number> {
+  const session = await getSession();
+  return session ? Object.keys(session.answers).length : 0;
+}
+
+function resumePath(answered: number): string {
+  return answered > 0 ? "/onboarding/chat" : "/onboarding";
 }
 
 /**

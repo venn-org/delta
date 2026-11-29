@@ -413,14 +413,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age": number | null,"avatar_path": string | null,"created_at": string,"display_name": string,"employer": string | null,"home_area_id": string | null,"id": string,"ideal_sunday": string | null,"is_verified": boolean,"last_active_at": string,"occupation": string | null,"pet_peeve": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["profile_status"],"updated_at": string
+                    "age": number | null,"avatar_path": string | null,"created_at": string,"display_name": string,"employer": string | null,"gender": string | null,"home_area_id": string | null,"id": string,"ideal_sunday": string | null,"is_verified": boolean,"last_active_at": string,"occupation": string | null,"pet_peeve": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["profile_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "age"?: number | null,"avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"employer"?: string | null,"home_area_id"?: string | null,"id": string,"ideal_sunday"?: string | null,"is_verified"?: boolean,"last_active_at"?: string,"occupation"?: string | null,"pet_peeve"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                    "age"?: number | null,"avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"employer"?: string | null,"gender"?: string | null,"home_area_id"?: string | null,"id": string,"ideal_sunday"?: string | null,"is_verified"?: boolean,"last_active_at"?: string,"occupation"?: string | null,"pet_peeve"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
                   }
                   Update: {
-                    "age"?: number | null,"avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"employer"?: string | null,"home_area_id"?: string | null,"id"?: string,"ideal_sunday"?: string | null,"is_verified"?: boolean,"last_active_at"?: string,"occupation"?: string | null,"pet_peeve"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                    "age"?: number | null,"avatar_path"?: string | null,"created_at"?: string,"display_name"?: string,"employer"?: string | null,"gender"?: string | null,"home_area_id"?: string | null,"id"?: string,"ideal_sunday"?: string | null,"is_verified"?: boolean,"last_active_at"?: string,"occupation"?: string | null,"pet_peeve"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -433,14 +433,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "ack": string | null,"answer_kind": Database["public"]['Enums']["answer_kind"],"asked_of": (Database["public"]['Enums']["user_role"])[],"comparator": Database["public"]['Enums']["comparator"],"friction_label": string | null,"friction_sensitive": boolean,"helper": string | null,"is_active": boolean,"key": string,"match_label": string | null,"options": Json | null,"ordinal_max": number | null,"ordinal_min": number | null,"placeholder": string | null,"prompt": string,"sort_order": number,"version": number,"weight": number
+                    "ack": string | null,"answer_kind": Database["public"]['Enums']["answer_kind"],"asked_of": (Database["public"]['Enums']["user_role"])[],"comparator": Database["public"]['Enums']["comparator"],"friction_label": string | null,"friction_sensitive": boolean,"helper": string | null,"icon": string | null,"is_active": boolean,"key": string,"match_label": string | null,"options": Json | null,"ordinal_max": number | null,"ordinal_min": number | null,"placeholder": string | null,"prompt": string,"sort_order": number,"version": number,"weight": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "ack"?: string | null,"answer_kind": Database["public"]['Enums']["answer_kind"],"asked_of"?: (Database["public"]['Enums']["user_role"])[],"comparator": Database["public"]['Enums']["comparator"],"friction_label"?: string | null,"friction_sensitive"?: boolean,"helper"?: string | null,"is_active"?: boolean,"key": string,"match_label"?: string | null,"options"?: Json | null,"ordinal_max"?: number | null,"ordinal_min"?: number | null,"placeholder"?: string | null,"prompt": string,"sort_order": number,"version"?: number,"weight"?: number
+                    "ack"?: string | null,"answer_kind": Database["public"]['Enums']["answer_kind"],"asked_of"?: (Database["public"]['Enums']["user_role"])[],"comparator": Database["public"]['Enums']["comparator"],"friction_label"?: string | null,"friction_sensitive"?: boolean,"helper"?: string | null,"icon"?: string | null,"is_active"?: boolean,"key": string,"match_label"?: string | null,"options"?: Json | null,"ordinal_max"?: number | null,"ordinal_min"?: number | null,"placeholder"?: string | null,"prompt": string,"sort_order": number,"version"?: number,"weight"?: number
                   }
                   Update: {
-                    "ack"?: string | null,"answer_kind"?: Database["public"]['Enums']["answer_kind"],"asked_of"?: (Database["public"]['Enums']["user_role"])[],"comparator"?: Database["public"]['Enums']["comparator"],"friction_label"?: string | null,"friction_sensitive"?: boolean,"helper"?: string | null,"is_active"?: boolean,"key"?: string,"match_label"?: string | null,"options"?: Json | null,"ordinal_max"?: number | null,"ordinal_min"?: number | null,"placeholder"?: string | null,"prompt"?: string,"sort_order"?: number,"version"?: number,"weight"?: number
+                    "ack"?: string | null,"answer_kind"?: Database["public"]['Enums']["answer_kind"],"asked_of"?: (Database["public"]['Enums']["user_role"])[],"comparator"?: Database["public"]['Enums']["comparator"],"friction_label"?: string | null,"friction_sensitive"?: boolean,"helper"?: string | null,"icon"?: string | null,"is_active"?: boolean,"key"?: string,"match_label"?: string | null,"options"?: Json | null,"ordinal_max"?: number | null,"ordinal_min"?: number | null,"placeholder"?: string | null,"prompt"?: string,"sort_order"?: number,"version"?: number,"weight"?: number
                   }
                   Relationships: [
                     
@@ -570,7 +570,7 @@ isOneToOne: false
                            },
 "get_match_list":
 { Args: { "p_viewer"?: string }; Returns: {
-              "age": number,"area_name": string,"avatar_path": string,"candidate_id": string,"display_name": string,"frictions": Json,"is_locked": boolean,"is_verified": boolean,"occupation": string,"rank": number,"reasons": Json,"score": number
+              "age": number,"area_name": string,"avatar_path": string,"budget": Json,"candidate_id": string,"display_name": string,"employer": string,"frictions": Json,"is_locked": boolean,"is_verified": boolean,"occupation": string,"rank": number,"reason_count": number,"reasons": Json,"score": number
             }[]
                            },
 "has_entitlement":
@@ -586,6 +586,9 @@ isOneToOne: false
 { Args: { "p_interest_id": string }; Returns: undefined
                            },
 "question_ordinal":
+{ Args: { "p_key": string,"p_value": Json }; Returns: number
+                           },
+"save_answer":
 { Args: { "p_key": string,"p_value": Json }; Returns: number
                            },
 "send_interest":

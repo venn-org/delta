@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { VerifyForm } from "@/components/auth/VerifyForm";
-import { createClient } from "@/lib/supabase/server";
 import { getPendingSignIn } from "@/server/auth";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * /verify — OTP.dc.html, email variant.
@@ -16,10 +16,7 @@ import { getPendingSignIn } from "@/server/auth";
 export const instant = false;
 
 export default async function VerifyPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (user) redirect("/matches");
 
   // No pending code means they did not come from /signin. Back there — with

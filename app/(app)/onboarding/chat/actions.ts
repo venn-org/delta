@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { validateAnswer } from "@/lib/answers";
 import type { AnswerValue } from "@/lib/answers";
 import type { FlatDraft } from "@/lib/flat";
-import { createClient } from "@/lib/supabase/server";
 import { claimSession } from "@/server/onboarding";
 import { loadQuestions } from "@/server/onboarding/questions";
 import {
@@ -14,6 +13,7 @@ import {
   setFlatDraft,
   setRole,
 } from "@/server/onboarding/session";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * Where the chat goes when the last question is answered.
@@ -33,10 +33,7 @@ import {
  * Starting clean terminates; retrying the same session would not.
  */
 export async function finishOnboarding(): Promise<string> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) return "/signin";
 
