@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { GENDER_LABELS, isGender } from "@/lib/gender";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * What the profile screen shows the user about themselves.
@@ -56,9 +57,7 @@ function slugsFrom(value: unknown): string[] {
 
 export async function getProfileSummary(): Promise<ProfileSummary | null> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return null;
 
   const [{ data: profile }, { data: answers }] = await Promise.all([

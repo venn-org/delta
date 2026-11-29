@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { MatchListItem, ReasonTag } from "@/lib/types";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * The match list, exactly as the database chose to reveal it.
@@ -66,9 +67,7 @@ export async function getMatchList(): Promise<MatchListItem[]> {
 /** Whether this viewer has paid to see the whole list. */
 export async function hasUnlockedAll(): Promise<boolean> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return false;
 
   const { data, error } = await supabase.rpc("has_entitlement", {

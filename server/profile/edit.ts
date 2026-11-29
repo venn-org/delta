@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isGender, type Gender } from "@/lib/gender";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * The self-described fields a user can change about themselves.
@@ -21,9 +22,7 @@ export interface EditableProfile {
 
 export async function getEditableProfile(): Promise<EditableProfile | null> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return null;
 
   const { data } = await supabase
@@ -102,9 +101,7 @@ export async function updateProfile(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return { ok: false, errors: {}, error: "Your session ended. Sign in again." };
 
   const v = parsed.data;

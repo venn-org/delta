@@ -8,6 +8,7 @@ import {
   type Question,
 } from "@/lib/answers";
 import { loadQuestions, questionsForRole } from "@/server/onboarding";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * The user's own answers, for /profile/answers (Edit-answers.dc.html).
@@ -32,9 +33,7 @@ function parse(question: Question, raw: unknown): AnswerValue | null {
 
 export async function getMyAnswers(): Promise<MyAnswer[]> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return [];
 
   const [questions, { data: profile }, { data: rows }] = await Promise.all([

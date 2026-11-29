@@ -5,6 +5,7 @@ import { answerSchemas, describeAnswer, type Question } from "@/lib/answers";
 import type { AnswerComparison, MatchDetail } from "@/lib/types";
 import { loadQuestions } from "@/server/onboarding";
 import { toTags } from "./list";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * The full side-by-side for one candidate.
@@ -88,9 +89,7 @@ export async function getMatchDetail(
   if (!UUID.test(candidateId)) return { status: "not_found" };
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return { status: "not_found" };
 
   const [detail, questions, interest] = await Promise.all([

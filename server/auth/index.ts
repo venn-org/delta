@@ -19,6 +19,7 @@ import { clearPendingSignIn, setPendingSignIn } from "./pending";
  */
 
 export { requireStage, resolvePosition } from "./guards";
+export { getCurrentUser } from "./user";
 export type { Stage, Position } from "./guards";
 export { getPendingSignIn, clearPendingSignIn } from "./pending";
 export type { PendingSignIn } from "./pending";
