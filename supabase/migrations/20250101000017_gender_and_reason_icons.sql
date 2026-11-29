@@ -43,7 +43,7 @@ update questions set icon = 'utensils', match_label = 'Same cooking habits',
 where key = 'cooking';
 
 update questions set icon = 'glass', match_label = 'Same smoking & drinking habits',
-  options = '[{"value": "neither", "label": "Neither", "match_label": "Both no smoking or drinking", "friction_label": "Wants a smoke- and alcohol-free home", "icon": "no-smoking"}, {"value": "no_social", "label": "No / socially", "match_label": "Both drink only socially", "icon": "glass"}, {"value": "yes", "label": "Yes, regularly", "match_label": "Both OK with smoking & drinking", "friction_label": "Smokes or drinks at home", "icon": "glass"}]'::jsonb
+  options = '[{"value": "neither", "label": "Neither", "match_label": "Both no smoking or drinking", "friction_label": "Wants a smoke- and alcohol-free home", "icon": "no-smoking"}, {"value": "no_social", "label": "No / socially", "match_label": "Both drink only socially", "friction_label": "Drinks socially", "icon": "glass"}, {"value": "yes", "label": "Yes, regularly", "match_label": "Both OK with smoking & drinking", "friction_label": "Smokes or drinks at home", "icon": "glass"}]'::jsonb
 where key = 'smoking_drinking';
 
 update questions set icon = 'briefcase', match_label = 'Same work routine',
@@ -59,6 +59,10 @@ where key = 'locality';
 update questions set icon = 'paw', match_label = 'Same view on pets',
   options = '[{"value": "love", "label": "Love them", "match_label": "Both love pets", "icon": "paw"}, {"value": "none_open", "label": "Have none, open to them", "match_label": "Both open to pets", "icon": "paw"}, {"value": "no_pets", "label": "Rather not", "match_label": "Both prefer no pets", "friction_label": "Would rather not live with pets", "icon": "paw"}]'::jsonb
 where key = 'pets';
+
+-- Heads-up fallback had the same problem: "Different house rules" — which?
+update questions set friction_label = 'Different smoking & drinking habits'
+where key = 'smoking_drinking';
 
 -- Unchanged from 0007 except the icon column in `dims` and in `reasons`.
 create or replace function compute_matches_for(p_user uuid)
