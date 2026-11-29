@@ -19,10 +19,10 @@ export default async function ChatsPage() {
   await requireStage("app");
 
   return (
-    <div className="relative min-h-full">
+    <div className="relative min-h-full bg-canvas">
       <BgBlobs />
 
-      <div className="relative z-10 flex min-h-full flex-col items-center justify-center gap-3 bg-paper px-8 py-12 text-center">
+      <div className="relative z-10 flex min-h-full flex-col items-center justify-center gap-3 px-8 py-12 text-center">
         <p className="font-mono text-[11px] tracking-[0.12em] text-indigo uppercase">
           {"// Chats"}
         </p>
