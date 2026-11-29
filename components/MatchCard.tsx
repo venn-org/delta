@@ -135,7 +135,8 @@ export function MatchCard({ match }: { match: MatchListItem }) {
           <span className="flex items-center gap-2">
             <Rank rank={rank} />
             <span className="truncate font-display text-[20px] font-bold tracking-[-0.03em] text-ink">
-              {displayName}
+              {/* First name, as the design shows it: "Ananya, 24". */}
+              {displayName?.trim().split(/\s+/)[0]}
               {age != null && `, ${age}`}
             </span>
             {isVerified && <VerifiedBadge />}

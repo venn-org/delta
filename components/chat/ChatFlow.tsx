@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BgBlobs } from "@/components/BgBlobs";
 import { ChatBubble } from "@/components/ChatBubble";
 import { ProgressBar } from "@/components/ProgressBar";
 import { QuickReplyChips } from "@/components/QuickReplyChips";
@@ -282,7 +283,9 @@ export function ChatFlow({
   }
 
   return (
-    <div className="flex screen-h flex-col overflow-hidden bg-canvas">
+    <div className="relative flex screen-h flex-col overflow-hidden bg-canvas">
+      {/* Blue top-left, violet bottom-right — the same glow as every other screen. */}
+      <BgBlobs />
       <Header current={Math.min(answered + 1, total)} total={total} />
 
       <div
