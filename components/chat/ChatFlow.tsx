@@ -120,7 +120,10 @@ export function ChatFlow({
       }
       setStage("typing");
       const timer = setTimeout(() => {
-        push("bot", q.helper ? `${q.prompt}\n${q.helper}` : q.prompt);
+        // The helper is its own bubble, as in the designs: a second, softer
+        // line from Venn rather than small print under the question.
+        push("bot", q.prompt);
+        if (q.helper) push("bot", q.helper);
         setCursor(i);
         setStage("awaiting");
       }, TYPING_MS);
@@ -356,11 +359,12 @@ export function ChatFlow({
             the next turn in the conversation rather than as operating a
             toolbar bolted to the bottom of the screen.
 
-            Free text is the exception and stays pinned below: it is a
-            keyboard-attached text field, and on a phone the keyboard pins it
-            there anyway.
+            Free text and the location picker are the exceptions and stay
+            pinned below: both are keyboard-attached search/text fields, and on
+            a phone the keyboard pins them there anyway (Chat-location.dc.html
+            draws the picker as a bottom sheet).
           */}
-          {stage === "awaiting" && current && current.answerKind !== "free_text" && (
+          {stage === "awaiting" && current && !isPinned(current.answerKind) && (
             <AnswerInput
               key={current.key}
               question={current}
@@ -380,15 +384,15 @@ export function ChatFlow({
 
       {/*
         What is left down here is only what genuinely belongs pinned: the flat
-        form (a multi-field form, not a reply) and the free-text composer.
-        Everything else now flows with the thread above.
+        form (a multi-field form, not a reply), the free-text composer and the
+        location sheet. Everything else now flows with the thread above.
       */}
       <div className="relative z-10 bg-canvas empty:hidden">
         {stage === "flat" && (
           <FlatDetailsForm areas={areas} onDone={handleFlatDone} />
         )}
 
-        {stage === "awaiting" && current?.answerKind === "free_text" && (
+        {stage === "awaiting" && current && isPinned(current.answerKind) && (
           <AnswerInput
             key={current.key}
             question={current}
@@ -398,6 +402,11 @@ export function ChatFlow({
       </div>
     </div>
   );
+}
+
+/** Answer kinds whose input is pinned under the thread rather than inline. */
+function isPinned(kind: Question["answerKind"]): boolean {
+  return kind === "free_text" || kind === "area_multi";
 }
 
 function Header({ current, total }: { current: number; total: number }) {

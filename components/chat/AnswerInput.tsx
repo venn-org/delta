@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { ChatComposer } from "@/components/ChatComposer";
+import { LocationPicker } from "@/components/chat/LocationPicker";
 import { QuickReplyChips } from "@/components/QuickReplyChips";
 import { RangeSlider } from "@/components/RangeSlider";
 import { ScaleSlider } from "@/components/ScaleSlider";
@@ -31,8 +32,16 @@ export function AnswerInput({
   switch (question.answerKind) {
     case "single_choice":
       return <SingleChoice question={question} onAnswer={onAnswer} disabled={disabled} initial={initial} />;
-    case "multi_choice":
     case "area_multi":
+      return (
+        <LocationPicker
+          options={question.options}
+          initial={initial}
+          disabled={disabled}
+          onAnswer={onAnswer}
+        />
+      );
+    case "multi_choice":
       return <MultiChoice question={question} onAnswer={onAnswer} disabled={disabled} initial={initial} />;
     case "scale":
       return <ScaleAnswer question={question} onAnswer={onAnswer} disabled={disabled} initial={initial} />;
@@ -95,13 +104,8 @@ function MultiChoice({
   initial?: AnswerValue | null;
 }) {
   const [picked, setPicked] = useState<string[]>(
-    initial && "choices" in initial
-      ? initial.choices
-      : initial && "areas" in initial
-        ? initial.areas
-        : [],
+    initial && "choices" in initial ? initial.choices : [],
   );
-  const isAreas = question.answerKind === "area_multi";
 
   return (
     <div className="flex flex-col items-end gap-2.5 pt-1 pb-1">
@@ -121,9 +125,7 @@ function MultiChoice({
       />
       <Button
         disabled={disabled || picked.length === 0}
-        onClick={() =>
-          onAnswer(isAreas ? { areas: picked } : { choices: picked })
-        }
+        onClick={() => onAnswer({ choices: picked })}
       >
         {picked.length === 0
           ? "Pick at least one"

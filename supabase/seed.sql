@@ -155,19 +155,35 @@ cross join lateral (values
       (array[5000, 8000, 10000, 15000])[1 + pg_temp.demo_pick(d.n, 'bwidth', 4)] as w
     ) b)),
 
-  -- Home city first (home_area_from_answer takes the first live one); every
-  -- fifth person is open to a second city.
-  ('locality', jsonb_build_object('areas',
-    case when d.n % 5 = 0
-      then jsonb_build_array(d.city,
-        (array['mumbai', 'delhi', 'bangalore', 'hyderabad'])
-          [1 + ((array_position(array['mumbai', 'delhi', 'bangalore', 'hyderabad'], d.city)) % 4)])
-      else jsonb_build_array(d.city)
-    end)),
+  -- 1-3 neighbourhoods, all inside the person's own city (the matcher filters
+  -- on city and ranks on distance). Distinct picks, in a stable md5 order; the
+  -- first becomes home_area_id (home_area_from_answer). Pools are 12 per city
+  -- so pairs overlap or sit close often enough to see "Close by" tags.
+  ('locality', jsonb_build_object('areas', (
+    select jsonb_agg(pool.slug order by pool.k)
+    from (
+      select s.slug, md5(d.n::text || ':loc:' || s.slug) as k
+      from unnest(case d.city
+        when 'mumbai' then array['powai', 'andheri-w', 'andheri-e', 'vile-parle', 'lower-parel',
+                                 'bandra-w', 'goregaon-e', 'malad-w', 'ghatkopar', 'dadar',
+                                 'thane', 'chembur']
+        when 'delhi' then array['hauz-khas', 'saket', 'malviya-nagar', 'lajpat-nagar', 'dwarka',
+                                'connaught-place', 'karol-bagh', 'noida-sector-62',
+                                'noida-sector-18', 'golf-course-road', 'dlf-phase-3', 'udyog-vihar']
+        when 'bangalore' then array['koramangala', 'indiranagar', 'hsr-layout', 'btm-layout',
+                                    'jayanagar', 'whitefield', 'marathahalli', 'bellandur',
+                                    'electronic-city', 'hebbal', 'domlur', 'mg-road']
+        else array['gachibowli', 'madhapur', 'kondapur', 'jubilee-hills', 'banjara-hills',
+                   'kukatpally', 'miyapur', 'begumpet', 'ameerpet', 'secunderabad',
+                   'manikonda', 'financial-district']
+      end) as s(slug)
+      order by md5(d.n::text || ':loc:' || s.slug)
+      limit 1 + pg_temp.demo_pick(d.n, 'nareas', 3)
+    ) pool
+  ))),
 
   ('pets', jsonb_build_object('choice',
-    (array['love', 'none_open', 'none_open', 'no_pets'])[1 + pg_temp.demo_pick(d.n, 'pets', 4)])),
-
+    (array['love', 'none_open', 'none_open', 'no_pets'])[1 + pg_temp.demo_pick(d.n, 'pets', 4)]))
 ) as a(key, value)
 where exists (select 1 from questions q where q.key = a.key and q.is_active);
 
