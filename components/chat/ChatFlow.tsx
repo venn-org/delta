@@ -304,7 +304,7 @@ export function ChatFlow({
           stickRef.current =
             el.scrollHeight - el.scrollTop - el.clientHeight < 120;
         }}
-        className="scroll-contain min-h-0 flex-1 overflow-y-auto px-5 py-4"
+        className="scroll-contain relative z-10 min-h-0 flex-1 overflow-y-auto px-5 py-4"
       >
         <div className="flex flex-col gap-2.5">
           {resuming && entries.length === 0 && (
@@ -383,7 +383,7 @@ export function ChatFlow({
         form (a multi-field form, not a reply) and the free-text composer.
         Everything else now flows with the thread above.
       */}
-      <div className="bg-canvas empty:hidden">
+      <div className="relative z-10 bg-canvas empty:hidden">
         {stage === "flat" && (
           <FlatDetailsForm areas={areas} onDone={handleFlatDone} />
         )}
