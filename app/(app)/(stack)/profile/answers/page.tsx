@@ -16,8 +16,8 @@ export default async function AnswersPage() {
   return (
     <div className="relative min-h-full bg-canvas">
       <SubpageHeader
-        backHref="/profile"
-        backLabel="Back to profile"
+        backHref="/profile/edit"
+        backLabel="Back to edit profile"
         title="Your answers"
         subtitle="Tap any answer to change it. Matches refresh instantly."
       />
