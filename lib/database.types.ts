@@ -77,14 +77,14 @@ isOneToOne: false
                   ]
                 },"areas": {
                   Row: {
-                    "city": string,"created_at": string,"id": string,"is_live": boolean,"name": string,"slug": string
+                    "city": string,"created_at": string,"id": string,"is_live": boolean,"kind": string,"lat": number | null,"lng": number | null,"name": string,"slug": string,"subtitle": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"created_at"?: string,"id"?: string,"is_live"?: boolean,"name": string,"slug": string
+                    "city": string,"created_at"?: string,"id"?: string,"is_live"?: boolean,"kind"?: string,"lat"?: number | null,"lng"?: number | null,"name": string,"slug": string,"subtitle"?: string | null
                   }
                   Update: {
-                    "city"?: string,"created_at"?: string,"id"?: string,"is_live"?: boolean,"name"?: string,"slug"?: string
+                    "city"?: string,"created_at"?: string,"id"?: string,"is_live"?: boolean,"kind"?: string,"lat"?: number | null,"lng"?: number | null,"name"?: string,"slug"?: string,"subtitle"?: string | null
                   }
                   Relationships: [
                     
@@ -559,6 +559,11 @@ isOneToOne: false
                            },
 "enqueue_neighbours":
 { Args: { "p_user": string }; Returns: number
+                           },
+"get_area_interest":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "looking": number,"slug": string
+            }[]
                            },
 "get_chat_threads":
 { Args: { "p_viewer"?: string }; Returns: {

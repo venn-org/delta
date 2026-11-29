@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Question, QuestionOption } from "@/lib/answers";
+import type { AreaMeta, Question, QuestionOption } from "@/lib/answers";
 
 /** Scale questions render 1–5 with these rungs. */
 const SCALE_LABELS = ["Messy", "Chill", "Fine", "Pretty tidy", "Spotless"];
@@ -26,7 +26,7 @@ export async function loadQuestions(): Promise<Question[]> {
 
   const supabase = createPublicClient();
 
-  const [{ data: rows, error }, { data: areas }] = await Promise.all([
+  const [{ data: rows, error }, { data: areas }, interest] = await Promise.all([
     supabase
       .from("questions")
       .select(
@@ -34,19 +34,39 @@ export async function loadQuestions(): Promise<Question[]> {
       )
       .eq("is_active", true)
       .order("sort_order"),
+    // City rows stay live for legacy answers but are never offered.
     supabase
       .from("areas")
-      .select("slug, name")
+      .select("slug, name, city, kind, lat, lng, subtitle")
       .eq("is_live", true)
+      .neq("kind", "city")
       .order("name"),
+    // Only areas with enough people looking come back (>= 10). A failure here
+    // just hides the "N people looking" line.
+    supabase.rpc("get_area_interest"),
   ]);
 
   if (error) throw new Error(`Could not load questions: ${error.message}`);
   if (!rows) return [];
 
+  const lookingBySlug = new Map<string, number>();
+  if (!interest.error) {
+    for (const r of (interest.data ?? []) as { slug: string; looking: number }[]) {
+      lookingBySlug.set(r.slug, Number(r.looking));
+    }
+  }
+
   const areaOptions: QuestionOption[] = (areas ?? []).map((a) => ({
     value: a.slug,
     label: a.name,
+    area: {
+      kind: a.kind as AreaMeta["kind"],
+      city: a.city,
+      lat: a.lat === null ? null : Number(a.lat),
+      lng: a.lng === null ? null : Number(a.lng),
+      subtitle: a.subtitle ?? null,
+      looking: lookingBySlug.get(a.slug) ?? null,
+    },
   }));
 
   return rows.map((row) => {

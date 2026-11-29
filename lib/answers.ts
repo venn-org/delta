@@ -22,7 +22,22 @@ export interface QuestionOption {
   emoji?: string;
   helper?: string;
   ordinal?: number;
+  /** Present on `area_multi` options only. */
+  area?: AreaMeta;
 }
+
+export interface AreaMeta {
+  kind: "neighbourhood" | "station" | "landmark";
+  city: string;
+  lat: number | null;
+  lng: number | null;
+  subtitle: string | null;
+  /** People currently looking here; null when below the privacy threshold. */
+  looking: number | null;
+}
+
+/** Most neighbourhoods a user may pick for "where do you want to live". */
+export const MAX_AREAS = 3;
 
 /**
  * A question as the chat needs it. Assembled in server/onboarding/questions.ts
@@ -99,12 +114,29 @@ export function validateAnswer(
       break;
     }
 
-    case "multi_choice":
-    case "area_multi": {
-      const picked =
-        "choices" in value ? value.choices : (value as { areas: string[] }).areas;
-      if (picked.some((v) => !allowed.has(v))) {
+    case "multi_choice": {
+      const { choices } = value as { choices: string[] };
+      if (choices.some((v) => !allowed.has(v))) {
         return { ok: false, error: "That isn't one of the options." };
+      }
+      break;
+    }
+
+    case "area_multi": {
+      const { areas } = value as { areas: string[] };
+      if (areas.length > MAX_AREAS) {
+        return { ok: false, error: `Pick up to ${MAX_AREAS} areas.` };
+      }
+      if (new Set(areas).size !== areas.length) {
+        return { ok: false, error: "Each area can only be picked once." };
+      }
+      const byValue = new Map(question.options.map((o) => [o.value, o]));
+      const picked = areas.map((v) => byValue.get(v));
+      if (picked.some((o) => !o || o.area?.kind !== "neighbourhood")) {
+        return { ok: false, error: "That isn't one of the options." };
+      }
+      if (new Set(picked.map((o) => o?.area?.city)).size > 1) {
+        return { ok: false, error: "Pick areas in the same city." };
       }
       break;
     }

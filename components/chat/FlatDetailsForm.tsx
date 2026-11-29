@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/Button";
+import { LocationPicker } from "@/components/chat/LocationPicker";
 import { QuickReplyChips } from "@/components/QuickReplyChips";
 import type { QuestionOption } from "@/lib/answers";
 import type { FlatDraft } from "@/lib/flat";
@@ -42,19 +43,46 @@ export function FlatDetailsForm({
   const [amenities, setAmenities] = useState<string[]>([]);
   const [availableFrom, setAvailableFrom] = useState("");
 
+  const areaLabel = areas.find((a) => a.value === area)?.label ?? area;
   const valid = area !== null && rent !== "";
 
   return (
     <div className="flex flex-col gap-4 px-5 pb-4">
       <div className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-bubble">
-        <Field label="Area">
-          <QuickReplyChips
-            options={areas}
-            selected={area}
-            onSelect={setArea}
-            disabled={disabled}
-          />
-        </Field>
+        <div className="flex flex-col gap-1.5 py-1.5">
+          <span className="font-mono text-[11px] tracking-[0.12em] text-slate uppercase">
+            Area
+          </span>
+          {area ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-pill bg-[#EBEFFF] px-3 py-1.5 text-sm font-semibold text-[#2443CC]">
+                {areaLabel}
+              </span>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => setArea(null)}
+                className="min-h-11 px-2 text-[13.5px] font-semibold text-blue"
+              >
+                Change
+              </button>
+            </div>
+          ) : (
+            // Only neighbourhoods can be picked; the picker offers stations and
+            // landmarks as search helpers and never returns them.
+            <LocationPicker
+              bare
+              max={1}
+              showCommute={false}
+              options={areas}
+              disabled={disabled}
+              doneLabel="Use this area"
+              onAnswer={(v) => {
+                if ("areas" in v) setArea(v.areas[0] ?? null);
+              }}
+            />
+          )}
+        </div>
 
         <div className="flex gap-2">
           <Field label="Rent share / mo">

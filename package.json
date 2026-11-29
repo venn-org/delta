@@ -20,6 +20,7 @@
     "node": ">=22 <27"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.20.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "marked": "^18.3.0",
