@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { GENDER_LABELS, isGender } from "@/lib/gender";
 import { getCurrentUser } from "@/server/auth/user";
 
@@ -48,6 +50,20 @@ function formatBudget(value: unknown): string | null {
   return `₹${thousands(min).replace(/k$/, "")}–${thousands(max)}`;
 }
 
+/**
+ * Every area's display name by slug. Public reference data (RLS grants it to
+ * `anon`), so it is cached across requests and read alongside the profile
+ * instead of after it. All areas, not only live ones: someone may have picked
+ * an area that has since been switched off, and it should still show.
+ */
+async function areaNames(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("hours");
+
+  const { data } = await createPublicClient().from("areas").select("slug, name");
+  return Object.fromEntries((data ?? []).map((row) => [row.slug, row.name]));
+}
+
 function slugsFrom(value: unknown): string[] {
   if (!value || typeof value !== "object") return [];
   const { areas } = value as Record<string, unknown>;
@@ -60,7 +76,7 @@ export async function getProfileSummary(): Promise<ProfileSummary | null> {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const [{ data: profile }, { data: answers }] = await Promise.all([
+  const [{ data: profile }, { data: answers }, names] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name, age, gender, occupation, employer, ideal_sunday, role, is_verified, areas(name)")
@@ -71,6 +87,7 @@ export async function getProfileSummary(): Promise<ProfileSummary | null> {
       .select("question_key, value")
       .eq("user_id", user.id)
       .in("question_key", ["locality", "budget"]),
+    areaNames(),
   ]);
 
   if (!profile) return null;
@@ -80,19 +97,10 @@ export async function getProfileSummary(): Promise<ProfileSummary | null> {
   // Slugs come back in pick order; `areas` does not preserve that, so the
   // names are re-sorted to match rather than left in whatever order the
   // database felt like returning.
-  const slugs = slugsFrom(byKey.get("locality"));
-  let lookingIn: string[] = [];
-  if (slugs.length > 0) {
-    const { data: rows } = await supabase
-      .from("areas")
-      .select("slug, name")
-      .in("slug", slugs);
-    const names = new Map((rows ?? []).map((row) => [row.slug, row.name]));
-    lookingIn = slugs.flatMap((slug) => {
-      const name = names.get(slug);
-      return name ? [name] : [];
-    });
-  }
+  const lookingIn = slugsFrom(byKey.get("locality")).flatMap((slug) => {
+    const name = names[slug];
+    return name ? [name] : [];
+  });
 
   const work =
     [profile.occupation, profile.employer].filter(Boolean).join(", ") || null;
