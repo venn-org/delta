@@ -67,7 +67,6 @@ export interface MatchDetail {
   avatarUrl: string | null;
   isVerified: boolean;
   idealSunday: string | null;
-  petPeeve: string | null;
   frictions: ReasonTag[];
   answers: AnswerComparison[];
   /** An interest from the viewer to this person is pending or accepted. */

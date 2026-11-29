@@ -105,7 +105,7 @@ export default async function ProfilePage() {
           <Row label="Pause my profile" soon />
           <Row label="Privacy & safety" href="/privacy" />
           <Row label="Terms & conditions" href="/terms" />
-          <Row label="Help" soon />
+          <Row label="Contact us" href="/contact" />
         </Group>
 
         <form action={signOutAction}>

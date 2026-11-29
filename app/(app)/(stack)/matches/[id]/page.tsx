@@ -97,9 +97,6 @@ export default async function MatchDetailPage({
           {match.idealSunday && (
             <Quote label={`${first}'s ideal Sunday`} text={match.idealSunday} />
           )}
-          {match.petPeeve && (
-            <Quote label="Biggest flatmate pet peeve" text={match.petPeeve} />
-          )}
 
           {match.frictions.length > 0 && (
             <div className="venn-rise flex gap-2.5 rounded-row bg-friction-bg px-3.5 py-3 text-[14px] leading-[1.4] text-[#7A3A00]">
