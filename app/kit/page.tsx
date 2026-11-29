@@ -31,8 +31,8 @@ const unlocked: MatchListItem = {
   avatarUrl: null,
   budget: { min: 18000, max: 22000 },
   reasons: [
-    { key: "sleep", label: "Both night owls" },
-    { key: "budget", label: "Same budget" },
+    { key: "sleep", label: "Both night owls", icon: "moon" },
+    { key: "budget", label: "Budgets overlap", icon: "rupee" },
   ],
   reasonCount: 2,
   frictions: [{ key: "guests", label: "Hosts on weekends" }],
@@ -53,7 +53,7 @@ const locked: MatchListItem = {
   employer: null,
   avatarUrl: null,
   budget: null,
-  reasons: [{ key: "cooking", label: "Both cook daily" }],
+  reasons: [{ key: "cooking", label: "Both cook most days", icon: "utensils" }],
   reasonCount: 3,
   frictions: [],
   isVerified: false,
@@ -107,7 +107,7 @@ export default function KitPage() {
 
       <Section title="Tags & pill">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag kind="match">Both night owls</Tag>
+          <Tag kind="match" icon="moon">Both night owls</Tag>
           <Tag kind="friction">Hosts on weekends</Tag>
           <MatchPill score={94} />
         </div>

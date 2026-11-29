@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BgBlobs } from "@/components/BgBlobs";
 import { ButtonLink } from "@/components/Button";
 import { MatchCard } from "@/components/MatchCard";
+import { RevealOnReach } from "@/components/match/RevealOnReach";
 import { VennMark } from "@/components/VennMark";
 import { requireStage } from "@/server/auth";
 import { getMatchList, hasUnlockedAll } from "@/server/matches";
@@ -104,9 +105,14 @@ export default async function MatchesPage() {
   );
 }
 
+const LOCKED_SECTION_ID = "locked-matches";
+
 function LockedDivider() {
   return (
-    <div className="flex items-center gap-2.5 font-mono text-[10.5px] tracking-[0.12em] text-slate uppercase">
+    <div
+      id={LOCKED_SECTION_ID}
+      className="flex items-center gap-2.5 font-mono text-[10.5px] tracking-[0.12em] text-slate uppercase"
+    >
       <span aria-hidden="true" className="h-px flex-1 bg-mist" />
       <LockIcon />
       Locked
@@ -119,10 +125,16 @@ function LockedDivider() {
  * The upsell. Sticky at the bottom of the scroll container, so it stays in
  * view while the locked cards scroll past it — the cards are the argument for
  * it, and a bar at the very end of a long list is a bar nobody reaches.
+ *
+ * Hidden until the "Locked" divider comes into view: over the two free cards
+ * it is noise, next to the blurred ones it is the obvious next step.
  */
 function UnlockBar({ locked }: { locked: MatchListItem[] }) {
   return (
-    <div className="sticky bottom-0 z-20 bg-gradient-to-t from-canvas from-30% to-transparent px-gutter pt-6 pb-4">
+    <RevealOnReach
+      targetId={LOCKED_SECTION_ID}
+      className="sticky bottom-0 z-20 bg-gradient-to-t from-canvas from-30% to-transparent px-gutter pt-6 pb-4"
+    >
       <div className="flex items-center gap-3 rounded-card bg-ink p-4 shadow-[0_10px_30px_rgba(0,0,0,.2)]">
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-bold text-white">
@@ -138,7 +150,7 @@ function UnlockBar({ locked }: { locked: MatchListItem[] }) {
           Unlock
         </ButtonLink>
       </div>
-    </div>
+    </RevealOnReach>
   );
 }
 
