@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/auth/SignInForm";
-import { createClient } from "@/lib/supabase/server";
 import { requireStage } from "@/server/auth";
 import { getSession, loadQuestions } from "@/server/onboarding";
+import { getCurrentUser } from "@/server/auth/user";
 
 /**
  * /signin — Signup.dc.html.
@@ -30,10 +30,7 @@ export default async function SignInPage({
   const { returning, error } = await searchParams;
 
   // Signed in is signed in, whichever way they got here.
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (user) redirect("/matches");
 
   const isReturning = returning === "1";
