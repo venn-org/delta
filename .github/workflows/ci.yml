@@ -30,24 +30,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # Runs `next typegen` first. LayoutProps and PageProps are GENERATED
       # into .next/types, which is gitignored, so a bare `tsc --noEmit` on a
       # fresh checkout cannot see them and fails on every layout in the app.
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm typecheck
 
       - name: Lint
-        run: npm run lint
+        run: pnpm lint
 
       - name: Build
-        run: npm run build
+        run: pnpm build
 
 # --- Not here: the database job --------------------------------------------
 #
@@ -55,7 +59,7 @@ jobs:
 # migrations from empty and run the pgTAP RLS suite. It is out for now by
 # choice: run it locally instead, with
 #
-#     npm run db:reset && npm run db:test
+#     pnpm db:reset && pnpm db:test
 #
 # The schema replay itself worked on the runner; what failed was the mail
 # container, which could not bind port 54424 because something on the runner
